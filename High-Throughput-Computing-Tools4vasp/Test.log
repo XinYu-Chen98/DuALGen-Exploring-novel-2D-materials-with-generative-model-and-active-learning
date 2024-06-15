@@ -1,0 +1,3 @@
+#2024/6/15
+Machine : Epyc 196 cores 768G MEM
+Best Config : 28 cores and 64G MEM per task
