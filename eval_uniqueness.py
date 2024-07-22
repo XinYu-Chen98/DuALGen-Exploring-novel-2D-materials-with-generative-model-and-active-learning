@@ -107,9 +107,9 @@ for file in files:
         Gen_relatedmaterials.append([file])
         print(file,'novel proto')
 
-with open('proto/Gen_prototypesG1.pkl', 'wb') as file:
+with open('proto/Gen_prototypesGen_new.pkl', 'wb') as file:
     pickle.dump(Gen_prototypes, file)
-with open('proto/Gen_relatedmaterialsG1.pkl', 'wb') as file:
+with open('proto/Gen_relatedmaterialsGen_new.pkl', 'wb') as file:
     pickle.dump(Gen_relatedmaterials, file)
 
 #Analysis
