@@ -127,10 +127,13 @@ new_data = 'outputR2ER.csv'
 df_old_data = pd.read_csv(old_data)
 df_new_data = pd.read_csv(new_data)
 id_old = df_old_data['material_id'].values.tolist()
+id_ite = df_old_data['Unnamed: 0'].values.tolist()
 ele_type_old = df_old_data['elements'].values.tolist()
+cifs_old = df_old_data['cif'].values.tolist()
 energy_old = df_old_data['formation_energy_per_atom'].values.tolist()
 id_new = df_new_data['material_id'].values.tolist()
 ele_type_new = df_new_data['elements'].values.tolist()
+cifs_new = df_new_data['cif'].values.tolist()
 energy_new = df_new_data['formation_energy_per_atom'].values.tolist()
 for i in range(len(ele_type_new)):
     ele_type_new[i] = str2list(ele_type_new[i])
@@ -141,23 +144,73 @@ removeid_new = []
 for i in range(len(ele_type_new)):
     for j in range(len(ele_type_old)):
         if is_subset(ele_type_new[i], ele_type_old[j]):
-            if energy_new[i]-energy_old[j] < 0:
-                print(i,j)
-                print(ele_type_new[i], ele_type_old[j])
-                print(id_new[i], id_old[j])
-                print(energy_new[i],energy_old[j],energy_new[i]-energy_old[j])
-                print('Eliminating previously generated material:',j)
-                if j not in removeid_old:
-                    removeid_old.append(j)
+            if energy_new[i]-energy_old[j] < 0.2:
+                ele_new, num_new = get_ele_num(cifs_new[i])
+                print(ele_new, num_new)
+                print('ChargeNeuturalCheck_New: ',CN(ele_new, num_new))
+                ele_old, num_old = get_ele_num(cifs_old[j])
+                print(ele_old, num_old)
+                print('ChargeNeuturalCheck_Old: ',CN(ele_old, num_old))
+                if CN(ele_new, num_new):
+                    CN1 = 1
+                else:
+                    CN1 = 0
+                if CN(ele_old, num_old):
+                    CN2 = 1
+                else:
+                    CN2 = 0
+                if CN1 == 1 or CN1+CN2 == 0:
+                    print(i,j)
+                    print(ele_type_new[i], ele_type_old[j])
+                    print(id_new[i], id_old[j]+id_ite[j])
+                    print(energy_new[i],energy_old[j],energy_new[i]-energy_old[j])
+                    print('Eliminating previously generated material:',j)
+                    if j not in removeid_old:
+                        removeid_old.append(j)
+                if CN1 == 0 and CN2 == 1 and energy_new[i]-energy_old[j] < -0.5:
+                    print(i,j)
+                    print(ele_type_new[i], ele_type_old[j])
+                    print(id_new[i], id_old[j]+id_ite[j])
+                    print(energy_new[i],energy_old[j],energy_new[i]-energy_old[j])
+                    print('***Check CN Eliminating previously generated material:',j)
+                    if j not in removeid_old:
+                        removeid_old.append(j)
+            print('')
         if is_subset(ele_type_old[j], ele_type_new[i]):
-            if energy_new[i]-energy_old[j] > 0:
-                print(i,j)
-                print(ele_type_new[i], ele_type_old[j])
-                print(id_new[i], id_old[j])
-                print(energy_new[i],energy_old[j],energy_new[i]-energy_old[j])
-                print('Eliminating new generated material:',i)
-                if i not in removeid_new:
-                    removeid_new.append(i)
+            if energy_new[i]-energy_old[j] > 0.2:
+                ele_new, num_new = get_ele_num(cifs_new[i])
+                print(ele_new, num_new)
+                print('ChargeNeuturalCheck_New: ',CN(ele_new, num_new))
+                ele_old, num_old = get_ele_num(cifs_old[j])
+                print(ele_old, num_old)
+                print('ChargeNeuturalCheck_Old: ',CN(ele_old, num_old))
+                if CN(ele_new, num_new):
+                    CN1 = 1
+                else:
+                    CN1 = 0
+                if CN(ele_old, num_old):
+                    CN2 = 1
+                else:
+                    CN2 = 0
+                if CN2 == 1 or CN1+CN2 == 0:
+                    print(i,j)
+                    print(ele_type_new[i], ele_type_old[j])
+                    print(id_new[i], id_old[j]+id_ite[j])
+                    print(energy_new[i],energy_old[j],energy_new[i]-energy_old[j])
+                    print('Eliminating new generated material:',i)
+                    if i not in removeid_new:
+                        removeid_new.append(i)
+                if CN2 == 0 and CN1 == 1 and energy_new[i]-energy_old[j] > 0.5:
+                    print(i,j)
+                    print(ele_type_new[i], ele_type_old[j])
+                    print(id_new[i], id_old[j]+id_ite[j])
+                    print(energy_new[i],energy_old[j],energy_new[i]-energy_old[j])
+                    print('***Check CN Eliminating new generated material:',i)
+
+                    if i not in removeid_new:
+                        removeid_new.append(i)
+            print('')
+        #print(sorted(ele_type_old[0]))
 modified_df_old_data = remove_rows(df_old_data , removeid_old)
 modified_df_new_data = remove_rows(df_new_data , removeid_new)
 combined_data = pd.concat([modified_df_old_data,modified_df_new_data])
