@@ -5,6 +5,7 @@ from pymatgen.io.vasp.inputs import Poscar
 from pymatgen.core import Structure
 from pymatgen.io.cif import CifWriter
 from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
+from pymatgen.analysis.structure_matcher import StructureMatcher
 import os
 from collections import Counter
 import csv
@@ -144,7 +145,7 @@ removeid_new = []
 for i in range(len(ele_type_new)):
     for j in range(len(ele_type_old)):
         if is_subset(ele_type_new[i], ele_type_old[j]):
-            if energy_new[i]-energy_old[j] < 0.2:
+            if energy_new[i]-energy_old[j] < -0.2:
                 ele_new, num_new = get_ele_num(cifs_new[i])
                 print(ele_new, num_new)
                 print('ChargeNeuturalCheck_New: ',CN(ele_new, num_new))
@@ -213,6 +214,26 @@ for i in range(len(ele_type_new)):
         #print(sorted(ele_type_old[0]))
 modified_df_old_data = remove_rows(df_old_data , removeid_old)
 modified_df_new_data = remove_rows(df_new_data , removeid_new)
-combined_data = pd.concat([modified_df_old_data,modified_df_new_data])
-combined_data.to_csv('output_updated2ER.csv',index=False)
-
+combined_data = pd.concat([modified_df_old_data,modified_df_new_data]).reset_index(drop=True)
+#Deduplicate
+removeid_combined = []
+cifs = combined_data['cif'].values.tolist()
+ids = combined_data['material_id'].values.tolist()
+e = combined_data['formation_energy_per_atom'].values.tolist()
+structures = []
+for i in range(len(cifs)):
+    structure = Structure.from_str(cifs[i],fmt='cif')
+    structures.append(structure)
+for i in range(len(structures)):
+    for j in range(i + 1,len(structures)):
+        matcher = StructureMatcher(ltol = 0.3, stol = 0.2, angle_tol = 10)
+        if matcher.fit(structures[i], structures[j]):
+            print(i,j)
+            print(ids[i],ids[j])
+            print(e[i],e[j])
+            if e[i] > e[j]:
+                removeid_combined.append(i)
+            else:
+                removeid_combined.append(j)
+combined_data_new = remove_rows(combined_data,removeid_combined)
+combined_data_new.to_csv('output_updated2ER.csv',index=False)
