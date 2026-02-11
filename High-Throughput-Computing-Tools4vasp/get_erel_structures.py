@@ -11,7 +11,7 @@ from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 import pandas as pd
 import pickle
 
-def find_convex_hull(target):
+def find_minimum_hform(target):
     hof = []
     pcs = []
     for i in range(len(elements)):
@@ -52,7 +52,7 @@ def create_folders_and_read_elements():
                 elements = read_poscar_elements(poscar_file_path)
                 print(f"Elements in {poscar_file_path}: {elements}")
                 try:
-                    pcs = find_convex_hull(elements)[1]
+                    pcs = find_minimum_hform(elements)[1]
                     pcs.write_file(new_folder_path+"/POSCAR")
                 except:
                     print('no known convex hull structures for ', current_dir)
