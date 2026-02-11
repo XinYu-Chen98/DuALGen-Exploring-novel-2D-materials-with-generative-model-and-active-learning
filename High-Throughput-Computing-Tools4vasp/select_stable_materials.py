@@ -3,7 +3,7 @@ import os
 import shutil
 
 file_data = 'energy_per_atom.csv'
-file_dataref = 'Ehull_Cont/energy_per_atom.csv'
+file_dataref = 'Erel_Cont/energy_per_atom.csv'
 df_data = pd.read_csv(file_data)
 df_dataref = pd.read_csv(file_dataref)
 
